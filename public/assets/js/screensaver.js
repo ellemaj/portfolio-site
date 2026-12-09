@@ -65,11 +65,21 @@ function applyTheme(theme) {
     document.body.classList.toggle('theme-christmas', isChristmas);
     themeToggle.textContent = isChristmas ? 'Normaal' : 'Kerst';
     themeToggle.setAttribute('aria-pressed', String(isChristmas));
-    snow.replaceChildren(...(isChristmas ? Array.from({ length: SNOWFLAKE_COUNT }, createSnowflake) : []));
+
+    // Keep existing flakes when switching back before the fade-out has finished
+    if (isChristmas && snow.children.length === 0) {
+        snow.replaceChildren(...Array.from({ length: SNOWFLAKE_COUNT }, createSnowflake));
+    }
 }
+
+// Remove the flakes only after the snow has faded out
+snow.addEventListener('transitionend', () => {
+    if (!document.body.classList.contains('theme-christmas')) snow.replaceChildren();
+});
 
 themeToggle.addEventListener('click', () => {
     const theme = document.body.classList.contains('theme-christmas') ? 'normal' : 'christmas';
+    document.body.classList.add('theme-animate');
     localStorage.setItem(THEME_KEY, theme);
     applyTheme(theme);
 });

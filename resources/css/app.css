@@ -121,9 +121,19 @@ body { font-family: 'Inter', system-ui, sans-serif; }
 /* ── Screensaver christmas theme ──────────────────────────────── */
 .theme-christmas #clock-time { color: rgba(248, 113, 113, 0.85); }
 .theme-christmas .bg-orb { opacity: 0.1; }
-.theme-christmas .bg-orb-1 { background: radial-gradient(circle, #ef4444, #7f1d1d); }
-.theme-christmas .bg-orb-2 { background: radial-gradient(circle, #22c55e, #14532d); }
-.theme-christmas .bg-orb-3 { background: radial-gradient(circle, #facc15, #854d0e); }
+
+/* Gradients can't transition, so the christmas gradient sits on top in ::after and cross-fades */
+.bg-orb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+}
+.bg-orb-1::after { background: radial-gradient(circle, #ef4444, #7f1d1d); }
+.bg-orb-2::after { background: radial-gradient(circle, #22c55e, #14532d); }
+.bg-orb-3::after { background: radial-gradient(circle, #facc15, #854d0e); }
+.theme-christmas .bg-orb::after { opacity: 1; }
 
 .snow {
     position: fixed;
@@ -131,7 +141,15 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     pointer-events: none;
     z-index: 5;
     overflow: hidden;
+    opacity: 0;
 }
+.theme-christmas .snow { opacity: 1; }
+
+/* Only set after a click, so a saved theme shows instantly on page load instead of fading in */
+.theme-animate #clock-time { transition: color 1.5s ease; }
+.theme-animate .bg-orb,
+.theme-animate .bg-orb::after,
+.theme-animate .snow { transition: opacity 1.5s ease; }
 .snowflake {
     position: absolute;
     top: -10px;
