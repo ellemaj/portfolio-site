@@ -118,6 +118,35 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ── Screensaver christmas theme ──────────────────────────────── */
+.theme-christmas #clock-time { color: rgba(248, 113, 113, 0.85); }
+.theme-christmas .bg-orb { opacity: 0.1; }
+.theme-christmas .bg-orb-1 { background: radial-gradient(circle, #ef4444, #7f1d1d); }
+.theme-christmas .bg-orb-2 { background: radial-gradient(circle, #22c55e, #14532d); }
+.theme-christmas .bg-orb-3 { background: radial-gradient(circle, #facc15, #854d0e); }
+
+.snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    overflow: hidden;
+}
+.snowflake {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    animation: snow-fall linear infinite;
+}
+/* --drift is set per flake in JS so not every flake falls straight down */
+@keyframes snow-fall {
+    to { transform: translate(var(--drift, 0), 105vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .snow { display: none; }
+}
+
 /* ── Quill editor dark theme ──────────────────────────────────── */
 .ql-toolbar.ql-snow {
     background: #1e293b;
