@@ -150,6 +150,13 @@ body { font-family: 'Inter', system-ui, sans-serif; }
 .theme-animate .bg-orb,
 .theme-animate .bg-orb::after,
 .theme-animate .snow { transition: opacity 1.5s ease; }
+
+/* ── Screensaver idle state ───────────────────────────────────── */
+.is-idle { cursor: none; }
+.is-idle #theme-toggle {
+    opacity: 0;
+    pointer-events: none;
+}
 .snowflake {
     position: absolute;
     top: -10px;

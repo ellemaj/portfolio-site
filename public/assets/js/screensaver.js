@@ -5,6 +5,10 @@ const themeToggle = document.getElementById('theme-toggle');
 
 const THEME_KEY = 'screensaver-theme';
 const SNOWFLAKE_COUNT = 60;
+const IDLE_DELAY = 3000;
+const DECEMBER = 11;
+
+let idleTimer;
 
 function createDigit(char) {
     const digit = document.createElement('span');
@@ -84,7 +88,41 @@ themeToggle.addEventListener('click', () => {
     applyTheme(theme);
 });
 
-applyTheme(localStorage.getItem(THEME_KEY));
+function defaultTheme() {
+    return new Date().getMonth() === DECEMBER ? 'christmas' : 'normal';
+}
+
+function toggleFullscreen() {
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        // The browser may refuse fullscreen, the screensaver then just stays in the window
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+}
+
+// Show cursor and controls on activity, hide them again after a few quiet seconds
+function wakeUp() {
+    document.body.classList.remove('is-idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => document.body.classList.add('is-idle'), IDLE_DELAY);
+}
+
+document.addEventListener('pointermove', wakeUp);
+document.addEventListener('pointerdown', wakeUp);
+document.addEventListener('keydown', wakeUp);
+
+document.addEventListener('dblclick', (event) => {
+    if (event.target !== themeToggle) toggleFullscreen();
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    toggleFullscreen();
+});
+
+applyTheme(localStorage.getItem(THEME_KEY) ?? defaultTheme());
+wakeUp();
 updateClock();
 // Tick every second so the minute flips on time instead of up to 59s late
 setInterval(updateClock, 1000);
