@@ -21,7 +21,10 @@ services:
     working_dir: /app
     volumes:
       - .:/app
-    command: sh -c "npm install --silent && npm run dev"
+    # Polling because file events from a Windows bind mount don't reach the container
+    command: sh -c "npm install --silent && npm run dev -- --poll"
+    # Tailwind v3 stops --watch when stdin closes, a tty keeps it open
+    tty: true
 
   db:
     image: mysql:8
