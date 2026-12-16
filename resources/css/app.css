@@ -118,11 +118,14 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Screensaver christmas theme ──────────────────────────────── */
-.theme-christmas #clock-time { color: rgba(248, 113, 113, 0.85); }
-.theme-christmas .bg-orb { opacity: 0.1; }
+/* ── Screensaver seasons ──────────────────────────────────────── */
+/* Set by screensaver.js: .season-<name> picks the colours, .theme-on shows them */
+.theme-on.season-christmas #clock-time { color: rgba(248, 113, 113, 0.85); }
+.theme-on.season-newyear #clock-time { color: rgba(250, 204, 21, 0.85); }
+.theme-on.season-winter #clock-time { color: rgba(186, 230, 253, 0.85); }
+.theme-on .bg-orb { opacity: 0.1; }
 
-/* Gradients can't transition, so the christmas gradient sits on top in ::after and cross-fades */
+/* Gradients can't transition, so the season gradient sits on top in ::after and cross-fades */
 .bg-orb::after {
     content: '';
     position: absolute;
@@ -130,10 +133,16 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     border-radius: inherit;
     opacity: 0;
 }
-.bg-orb-1::after { background: radial-gradient(circle, #ef4444, #7f1d1d); }
-.bg-orb-2::after { background: radial-gradient(circle, #22c55e, #14532d); }
-.bg-orb-3::after { background: radial-gradient(circle, #facc15, #854d0e); }
-.theme-christmas .bg-orb::after { opacity: 1; }
+.season-christmas .bg-orb-1::after { background: radial-gradient(circle, #ef4444, #7f1d1d); }
+.season-christmas .bg-orb-2::after { background: radial-gradient(circle, #22c55e, #14532d); }
+.season-christmas .bg-orb-3::after { background: radial-gradient(circle, #facc15, #854d0e); }
+.season-newyear .bg-orb-1::after { background: radial-gradient(circle, #facc15, #854d0e); }
+.season-newyear .bg-orb-2::after { background: radial-gradient(circle, #3b82f6, #1e3a8a); }
+.season-newyear .bg-orb-3::after { background: radial-gradient(circle, #fde68a, #b45309); }
+.season-winter .bg-orb-1::after { background: radial-gradient(circle, #7dd3fc, #0c4a6e); }
+.season-winter .bg-orb-2::after { background: radial-gradient(circle, #e0f2fe, #475569); }
+.season-winter .bg-orb-3::after { background: radial-gradient(circle, #38bdf8, #1e3a8a); }
+.theme-on .bg-orb::after { opacity: 1; }
 
 .snow {
     position: fixed;
@@ -143,20 +152,15 @@ body { font-family: 'Inter', system-ui, sans-serif; }
     overflow: hidden;
     opacity: 0;
 }
-.theme-christmas .snow { opacity: 1; }
+.theme-on .snow { opacity: 1; }
 
-/* Only set after a click, so a saved theme shows instantly on page load instead of fading in */
+/* Only set after a click or a season change, so on page load the theme shows instantly.
+   1.5s = FADE_MS in screensaver.js */
 .theme-animate #clock-time { transition: color 1.5s ease; }
 .theme-animate .bg-orb,
 .theme-animate .bg-orb::after,
 .theme-animate .snow { transition: opacity 1.5s ease; }
 
-/* ── Screensaver idle state ───────────────────────────────────── */
-.is-idle { cursor: none; }
-.is-idle #theme-toggle {
-    opacity: 0;
-    pointer-events: none;
-}
 .snowflake {
     position: absolute;
     top: -10px;
@@ -170,6 +174,13 @@ body { font-family: 'Inter', system-ui, sans-serif; }
 }
 @media (prefers-reduced-motion: reduce) {
     .snow { display: none; }
+}
+
+/* ── Screensaver idle state ───────────────────────────────────── */
+.is-idle { cursor: none; }
+.is-idle #theme-toggle {
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* ── Quill editor dark theme ──────────────────────────────────── */
