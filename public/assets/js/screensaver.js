@@ -1,6 +1,7 @@
 const clockTime = document.getElementById('clock-time');
 const clockDate = document.getElementById('clock-date');
 const snow = document.getElementById('snow');
+const fireworksCanvas = document.getElementById('fireworks');
 const themeToggle = document.getElementById('theme-toggle');
 
 // Seasons by calendar:
@@ -10,9 +11,9 @@ const themeToggle = document.getElementById('theme-toggle');
 // Each season is on by default. The toggle switches the current season off or on again, and that
 // choice only lasts until the season is over. Outside a season the toggle is hidden.
 const SEASONS = {
-    christmas: { label: 'Kerst', snowflakes: 60 },
-    newyear: { label: 'Oud & Nieuw', snowflakes: 0 },
-    winter: { label: 'Winter', snowflakes: 25 },
+    christmas: { label: 'Kerst', snowflakes: 60, fireworks: false },
+    newyear: { label: 'Oud & Nieuw', snowflakes: 0, fireworks: true },
+    winter: { label: 'Winter', snowflakes: 25, fireworks: false },
 };
 const STORAGE_KEY = 'screensaver-season';
 const NEW_YEAR_ENDS_AT_HOUR = 9;
@@ -29,6 +30,7 @@ const clockOffset = testOffset();
 let season = seasonAt(now());
 let idleTimer;
 let seasonTimer;
+let stopFireworks = null;
 
 function testOffset() {
     if (!testing) return 0;
@@ -131,17 +133,28 @@ function isOn() {
     return document.body.classList.contains('theme-on');
 }
 
-function fillSnow() {
-    // Keep existing flakes when switching back on before the fade-out has finished
-    if (snow.children.length > 0 || reducedMotion.matches) return;
-    snow.replaceChildren(...Array.from({ length: SEASONS[season.name].snowflakes }, createSnowflake));
+function showDecorations() {
+    if (reducedMotion.matches) return;
+    const { snowflakes, fireworks } = SEASONS[season.name];
+
+    // Keep what is still there when switching back on before the fade-out has finished
+    if (snow.children.length === 0) {
+        snow.replaceChildren(...Array.from({ length: snowflakes }, createSnowflake));
+    }
+    if (fireworks && !stopFireworks) stopFireworks = startFireworks(fireworksCanvas);
+}
+
+function clearDecorations() {
+    snow.replaceChildren();
+    stopFireworks?.();
+    stopFireworks = null;
 }
 
 function setThemeOn(on) {
     document.body.classList.toggle('theme-on', on);
     themeToggle.setAttribute('aria-pressed', String(on));
     if (season) themeToggle.textContent = on ? 'Normaal' : SEASONS[season.name].label;
-    if (on) fillSnow();
+    if (on) showDecorations();
 }
 
 function applySeason() {
@@ -161,18 +174,20 @@ function checkSeason() {
     document.body.classList.add('theme-animate');
     setThemeOn(false);
     // Let the old season fade out first, otherwise its colours jump straight to the new ones.
-    // The old flakes are cleared here too: transitionend may fire after the new season is already on.
+    // The old decorations are cleared here too: transitionend may fire after the new season is already on.
     clearTimeout(seasonTimer);
     seasonTimer = setTimeout(() => {
-        snow.replaceChildren();
+        clearDecorations();
         applySeason();
     }, FADE_MS);
 }
 
-// Remove the flakes only after the snow has faded out
-snow.addEventListener('transitionend', () => {
-    if (!isOn()) snow.replaceChildren();
-});
+// Remove the decorations only after they have faded out, so nothing keeps animating unseen
+for (const layer of [snow, fireworksCanvas]) {
+    layer.addEventListener('transitionend', () => {
+        if (!isOn()) clearDecorations();
+    });
+}
 
 themeToggle.addEventListener('click', () => {
     if (!season) return;
